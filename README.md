@@ -41,7 +41,7 @@ En iyi görüntü için tam ekran (`F`) ve ekran kartını kullanan bir tarayıc
 
 ### Gerçekçilik özellikleri
 - Gerstner dalga toplamı ile hesaplanan okyanus; Fresnel yansıması, gökyüzü yansıması, güneş parıltısı, dalga sırtlarında su altı ışık saçılması, dalga köpüğü, atmosfer sisi
-- Gemi, dalga yüksekliğini 5 noktadan örnekleyip yüzer: ttekne dalgayla yükselir, yalpa ve baş-kıç vurur; rüzgârla yatar
+- Gemi, dalga yüksekliğini 5 noktadan örnekleyip yüzer: tekne dalgayla yükselir, yalpa ve baş-kıç vurur; rüzgârla yatar
 - Rüzgâr açısına göre yelken kuvveti (polar diyagram), yelkenler rüzgârı alıp şişer, rüzgârı kaybedince çırpınır
 - Gemi izi, pruva köpüğü ve sıçrayan su damlaları
 - Fiziksel gökyüzü, bulutlar, yıldızlar, gün batımı ve gece (gemide fenerler yanar)
