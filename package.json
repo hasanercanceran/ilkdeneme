@@ -1,0 +1,14 @@
+{
+  "name": "okyanus-gemisi",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Gerçekçi 3B okyanus gemi simülasyonu (Three.js)",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "esbuild": "^0.28.2",
+    "three": "^0.187.0"
+  }
+}

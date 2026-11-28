@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Okyanus Gemisi — 3B Yelken Simülasyonu</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#04121c;font-family:"Segoe UI",system-ui,sans-serif;color:#e9f3f8;user-select:none}
+canvas{display:block;position:fixed;inset:0}
+.hide{display:none!important}
+#hud{position:fixed;inset:0;pointer-events:none}
+.panel{position:absolute;background:rgba(6,22,34,.55);backdrop-filter:blur(6px);border:1px solid rgba(160,210,230,.18);border-radius:14px;padding:12px 16px}
+#speedP{left:20px;bottom:20px;min-width:210px}
+#speedP .big{font-size:44px;font-weight:600;line-height:1}#speedP small{opacity:.7;font-size:13px}
+.row{display:flex;justify-content:space-between;gap:16px;font-size:13px;margin-top:6px;opacity:.9}
+.bar{position:relative;height:8px;border-radius:4px;background:rgba(255,255,255,.15);margin-top:4px;overflow:hidden}
+.bar>b{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#4cc9f0,#f7f1c9)}
+.rud{position:relative;height:8px;border-radius:4px;background:rgba(255,255,255,.15);margin-top:4px}.rud>b{position:absolute;top:-3px;width:4px;height:14px;background:#ffd35a;border-radius:2px;margin-left:-2px}
+.rud:after{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:#fff6}
+#compass{top:14px;left:50%;transform:translateX(-50%);width:420px;height:44px;padding:0;overflow:hidden}
+#compass:after{content:"";position:absolute;left:50%;top:0;height:12px;width:2px;background:#ffd35a}
+#tape{position:absolute;left:50%;top:14px;height:30px;white-space:nowrap}
+#tape i{position:absolute;font-style:normal;font-size:12px;transform:translateX(-50%);opacity:.7}#tape i.c{font-weight:700;color:#ffd35a;opacity:1}
+#hdgBox{top:60px;left:50%;transform:translateX(-50%);padding:4px 14px;font-size:18px;font-weight:600}
+#miniP{right:20px;bottom:20px;padding:6px;border-radius:50%}#mini{display:block;width:200px;height:200px}
+#help{left:20px;top:20px;font-size:13px;line-height:1.7;pointer-events:none}#help h3{margin:0 0 6px;font-size:15px}
+kbd{background:rgba(255,255,255,.16);border-radius:4px;padding:1px 6px;font-size:12px;margin-right:4px}
+#info{right:20px;top:20px;font-size:13px;line-height:1.7;text-align:right}
+#anc{left:50%;top:120px;transform:translateX(-50%);color:#ffd35a;font-weight:600}
+.overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;background:radial-gradient(ellipse at 50% 70%,rgba(10,50,80,.82),rgba(2,10,18,.95));z-index:5}
+.overlay h1{font-size:54px;margin:0 0 6px;letter-spacing:.5px;font-weight:600}.overlay p{max-width:640px;opacity:.85;line-height:1.6;margin:6px 20px}
+button{pointer-events:auto;margin-top:22px;font-size:20px;padding:14px 38px;border:0;border-radius:30px;background:linear-gradient(135deg,#ffd35a,#ff9d3c);color:#2b1a05;font-weight:700;cursor:pointer;box-shadow:0 8px 30px rgba(255,170,60,.35)}button:hover{filter:brightness(1.08)}
+.keys{display:grid;grid-template-columns:auto auto;gap:6px 22px;text-align:left;margin-top:18px;font-size:14px}
+</style></head><body>
+<div id="hud">
+  <div class="panel" id="compass"><div id="tape"></div></div>
+  <div class="panel" id="hdgBox"><span id="hdg">000°</span></div>
+  <div class="panel" id="speedP">
+    <div><span class="big" id="spd">0.0</span> <small>knot</small></div>
+    <div class="row"><span>Yelken</span><span id="trimt">65%</span></div><div class="bar"><b id="trimv"></b></div>
+    <div class="row"><span>Dümen</span><span></span></div><div class="rud"><b id="rud" style="left:50%"></b></div>
+    <div class="row"><span>Rüzgâr</span><span id="wnd">—</span></div>
+    <div class="row"><span>Seyir</span><span id="pos">—</span></div>
+  </div>
+  <div class="panel" id="info">Deniz: <b id="sea">—</b><br>Saat: <b id="clk">—</b><br>Kalite: <b id="qual">Yüksek</b><br>FPS: <b id="fps">—</b></div>
+  <div class="panel hide" id="anc">⚓ Çapa atıldı</div>
+  <div class="panel" id="miniP"><canvas id="mini" width="200" height="200" style="position:static"></canvas></div>
+  <div class="panel" id="help" style="top:84px;left:20px">
+    <h3>Kumandalar</h3>
+    <kbd>W</kbd><kbd>S</kbd> Yelken aç / topla<br><kbd>A</kbd><kbd>D</kbd> Dümen (sol / sağ)<br><kbd>Boşluk</kbd> Çapa / fren<br>
+    <kbd>Fare</kbd> sürükle: kamera, tekerlek: yakınlaştır<br><kbd>C</kbd> Kamera (dış / dümen başı)<br>
+    <kbd>1</kbd>–<kbd>5</kbd> Deniz durumu &nbsp;<kbd>R</kbd> Rüzgârı çevir<br><kbd>Q</kbd><kbd>E</kbd> Günün saati<br>
+    <kbd>G</kbd> Kalite &nbsp;<kbd>B</kbd> Parlama &nbsp;<kbd>M</kbd> Ses<br><kbd>F</kbd> Tam ekran &nbsp;<kbd>P</kbd> Arayüzü gizle &nbsp;<kbd>H</kbd> Yardım
+  </div>
+</div>
+<div class="overlay hide" id="pause"><h1>Duraklatıldı</h1><p>Devam etmek için <b>Esc</b> tuşuna bas.</p></div>
+<div class="overlay" id="start"><h1>⛵ Okyanus Gemisi</h1>
+  <p>Açık denizde, gerçek dalga fiziğiyle sallanan bir yelkenliyi yönet. Rüzgârı oku, yelkenlerini ayarla, adaları keşfet.</p>
+  <p style="opacity:.7;font-size:14px">İpucu: rüzgârı tam arkandan ya da yandan al. Rüzgâra doğru (≈35° içinde) yelkenler çırpınır ve gemi ilerlemez.</p>
+  <button id="go">Yelken Aç</button></div>
+<!--BUNDLE-->
+<script>(function(){var f=0,t=performance.now(),e=document.getElementById('fps');(function l(){f++;var n=performance.now();if(n-t>1000){e.textContent=f;f=0;t=n}requestAnimationFrame(l)})()})()</script>
+</body></html>
